@@ -129,3 +129,12 @@ ARDUINO = False            # read button presses sent by the Arduino
 ARDUINO_PORT = "COM10"       # None = find the board automatically, or e.g. "/dev/ttyUSB0" / "COM5"
 ARDUINO_BAUD = 115200     # must match Serial.begin(...) in the sketch
 ARDUINO_DEBUG = False     # True = print lines from the Arduino that BMO did not understand
+
+# ---------- This computer's own settings ----------
+# Settings that differ on one machine go in config_local.py next to this file (not in git, so
+# `git pull` never touches it). Anything in it overrides the values above.
+# Example for the slow Linux PC: linux/config_local.example.py
+try:
+    from config_local import *  # noqa: F401,F403
+except ImportError:
+    pass

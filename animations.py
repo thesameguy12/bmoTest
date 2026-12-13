@@ -118,6 +118,24 @@ def _face(size, eyes="open", look=(0, 0), mouth="smile", note=None):
     return s.convert()
 
 
+def _cached_fit(path, size):
+    """Big PNGs are slow to load on a weak PC, so the screen-sized version is saved in
+    assets/.cache/<WxH>/ the first time and loaded from there afterwards."""
+    small = path.parent / ".cache" / f"{size[0]}x{size[1]}" / path.name
+    try:
+        if small.exists() and small.stat().st_mtime >= path.stat().st_mtime:
+            return pygame.image.load(str(small)).convert()
+    except pygame.error:
+        pass
+    surf = _fit(pygame.image.load(str(path)).convert_alpha(), size)
+    try:
+        small.parent.mkdir(parents=True, exist_ok=True)
+        pygame.image.save(surf, str(small))
+    except (OSError, pygame.error):
+        pass
+    return surf
+
+
 class Animation:
     def __init__(self, name, cfg, size, cache, missing):
         self.fps = cfg.get("fps", 4)
@@ -137,7 +155,7 @@ def _load(fn, size, cache, missing):
     if fn not in cache:
         path, stem = config.ASSETS_DIR / fn, fn.rsplit(".", 1)[0]
         if path.exists():
-            cache[fn] = _fit(pygame.image.load(str(path)).convert_alpha(), size)
+            cache[fn] = _cached_fit(path, size)
         else:
             missing.add(fn)
             cache[fn] = _face(size, **FACES[stem]) if stem in FACES else None

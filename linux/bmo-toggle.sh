@@ -12,7 +12,10 @@ if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
 fi
 
 PY="python3"
-[ -x "$DIR/.venv/bin/python" ] && PY="$DIR/.venv/bin/python"     # use the venv if there is one
+for v in venv .venv; do                                          # use the venv if there is one
+    [ -x "$DIR/$v/bin/python" ] && PY="$DIR/$v/bin/python" && break
+done
+export DISPLAY="${DISPLAY:-:0}"       # show on the PC's own screen, also when started over SSH
 
 cd "$DIR" || exit 1
 nohup "$PY" main.py >> "$LOG" 2>&1 &

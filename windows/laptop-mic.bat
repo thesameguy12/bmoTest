@@ -4,7 +4,8 @@ rem Needs: ffmpeg (winget install ffmpeg) and SSH access to the BMO PC.
 rem On the BMO PC, run linux/laptop-mic.sh first. Close this window to stop streaming.
 
 rem ---- edit these two lines ----
-set BMO=user@bmo-pc
+set BMO=bemo@192.168.1.50
+rem  ^ the BMO PC's address: run  hostname -I  on it
 set MIC=Microphone Array (Realtek(R) Audio)
 rem To see your mic's exact name:  ffmpeg -hide_banner -list_devices true -f dshow -i dummy
 

@@ -27,3 +27,6 @@ models/
 .idea/
 .DS_Store
 Thumbs.db
+# This computer only
+config_local.py
+user_settings.json

@@ -38,11 +38,23 @@ Windows: `pip install pycaw` (already in requirements). Debian: needs `pactl`, `
 ## Idle clock / subtitles
 IDLE_CLOCK, IDLE_CLOCK_AFTER, SUBTITLES in config.py.
 
+## Settings for one computer only
+Put settings that differ on one machine in `config_local.py` (not in git, `git pull` never
+touches it); they override config.py. The slow Linux PC: `cp linux/config_local.example.py config_local.py`.
+
+## Linux: start BMO automatically
+`linux/install-autostart.sh` (undo: `linux/install-autostart.sh off`). For no password at boot,
+turn on automatic login: `sudo nano /etc/lightdm/lightdm.conf`, under `[Seat:*]` set
+`autologin-user=<you>`. (First start after new images is slower: BMO saves screen-sized copies
+in assets/.cache/.)
+
+## Mic test
+`venv/bin/python linux/mic_test.py` shows the mic level for 15 s and says if BMO can hear it.
+
 ## Linux: hotkey to turn BMO on/off (Ollama keeps running)
 `linux/bmo-toggle.sh` starts BMO, or closes him if he's running. Ollama runs as its own service
 and keeps the model in memory (config.OLLAMA_KEEP_ALIVE = -1), so answers are fast right after
 turning him back on.
-1. `chmod +x linux/*.sh`
 2. Xfce: Settings -> Keyboard -> Application Shortcuts -> + Add, command
    `/home/<you>/bmo/linux/bmo-toggle.sh`, then press your key or combo (e.g. Super+B).
    GNOME: Settings -> Keyboard -> Custom Shortcuts. KDE: System Settings -> Shortcuts -> Add New -> Command.
