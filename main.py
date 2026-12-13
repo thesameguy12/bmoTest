@@ -186,7 +186,7 @@ def main():
 
     def press(btn):
         """One of BMO's buttons was pressed (key, mouse click or Arduino)."""
-        nonlocal game
+        nonlocal game, typing, buf
         if game:
             game.button(btn)
         elif btn == "up":
@@ -199,8 +199,9 @@ def main():
             game = games.create("menu", size)
         elif btn == "red":
             music.stop()
-        elif btn == "triangle":
-            ears.force_wake()                     # same as saying "hey BMO"
+        elif btn == "triangle":                   # open the text bar: type, Enter = send, Esc = cancel
+            typing, buf = True, ""
+            pygame.key.start_text_input()
 
     typing, buf, clock_on = False, "", False
     tap_at, last_tap = None, 0.0

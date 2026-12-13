@@ -15,10 +15,10 @@ thinks/talks. Voice commands that never touch the LLM: "volume up/down", "volume
 | button   | key   | on the face screen           | in a game              |
 |----------|-------|------------------------------|------------------------|
 | d-pad    | arrows| up/down = volume             | move                   |
-| green    | Z     | open games menu              | confirm / play again   |
-| red      | X     | stop music                   | back to menu           |
-| triangle | C     | same as saying "hey BMO"     | pause (Snake)          |
-ENTER = type instead, ESC = quit.
+| green    | left click | open games menu              | confirm / play again   |
+| red      | right click | stop music                   | back to menu           |
+| triangle | Enter | open the text bar to type     | pause (Snake)          |
+Double tap the screen = text bar too, ESC = quit.
 
 ## Arduino buttons
 Plug the board in and start BMO: he reads lines like `up`, `down`, `left`, `right`,

@@ -94,7 +94,7 @@ VOLUME_SHOW_PERCENT = True
 # ---------- Music ----------
 MUSIC_DIR = BASE_DIR / "music"      # drop mp3/ogg/wav files here (subfolders ok)
 MUSIC_CONTINUE = True               # after a local track ends, shuffle to another
-MUSIC_WAKEWORD = False              # listen for "hey BMO" while music plays? (unreliable, use the triangle button)
+MUSIC_WAKEWORD = False              # listen for "hey BMO" while music plays? (unreliable, type with the triangle button)
 JAMENDO_CLIENT_ID = ""              # free key from developer.jamendo.com -> enables online search of free music
 
 # ---------- Idle clock ----------
@@ -116,7 +116,7 @@ BUTTONS = {
     "up": "up", "down": "down", "left": "left", "right": "right",
     "green": "mouse_left",      # games menu / confirm
     "red": "mouse_right",       # stop music / back
-    "triangle": "return",       # same as "hey BMO" / pause (Enter no longer opens the text bar: double tap does)
+    "triangle": "return",       # opens the text bar (type, Enter = send) / pause in Snake
 }
 
 # Let BMO decide by himself (extra slow model call per question) when to search the web.
