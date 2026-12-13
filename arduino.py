@@ -11,6 +11,7 @@ import time
 import pygame
 
 import config
+import controls
 
 NAMES = ("up", "down", "left", "right", "green", "red", "triangle")
 ALIASES = {"u": "up", "d": "down", "l": "left", "r": "right",
@@ -34,15 +35,9 @@ def parse(line):
 
 
 def _press(name):
-    key_name = config.BUTTONS.get(name)
-    if not key_name:
-        return
-    try:
-        key = pygame.key.key_code(key_name)
-    except ValueError:
-        print(f"[arduino] unknown key '{key_name}' for button '{name}' in config.BUTTONS")
-        return
-    pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=key, unicode="", mod=0))
+    ev = controls.event_for(name)               # a key or a mouse click, see config.BUTTONS
+    if ev is not None:
+        pygame.event.post(ev)
 
 
 def _find_port(list_ports):

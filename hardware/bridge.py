@@ -13,6 +13,7 @@ from pathlib import Path
 import serial
 import serial.tools.list_ports
 from pynput.keyboard import Controller, Key
+from pynput.mouse import Button, Controller as MouseController
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config  # noqa: E402
@@ -20,12 +21,14 @@ import config  # noqa: E402
 SPECIAL = {"up": Key.up, "down": Key.down, "left": Key.left, "right": Key.right,
            "return": Key.enter, "space": Key.space, "escape": Key.esc}
 kb = Controller()
+mouse = MouseController()
+MOUSE = {"mouse_left": Button.left, "mouse_middle": Button.middle, "mouse_right": Button.right}
 held = set()
 
 
 def key_for(button):
     name = config.BUTTONS.get(button)
-    return SPECIAL.get(name, name) if name else None
+    return MOUSE.get(name) or SPECIAL.get(name, name) if name else None
 
 
 def find_port():
@@ -58,6 +61,9 @@ def run(port):
                 continue
             key = key_for(button)
             if key is None:
+                continue
+            if key in MOUSE.values():                  # a mouse click (config.BUTTONS "mouse_...")
+                (mouse.press if state == "1" else mouse.release)(key)
                 continue
             if state == "1":
                 kb.press(key)

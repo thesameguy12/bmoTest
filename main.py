@@ -184,6 +184,24 @@ def main():
 
     threading.Thread(target=terminal_reader, daemon=True).start()
 
+    def press(btn):
+        """One of BMO's buttons was pressed (key, mouse click or Arduino)."""
+        nonlocal game
+        if game:
+            game.button(btn)
+        elif btn == "up":
+            audio.change(config.VOLUME_STEP)
+            sfx.play("volume")
+        elif btn == "down":
+            audio.change(-config.VOLUME_STEP)
+            sfx.play("volume")
+        elif btn == "green":
+            game = games.create("menu", size)
+        elif btn == "red":
+            music.stop()
+        elif btn == "triangle":
+            ears.force_wake()                     # same as saying "hey BMO"
+
     typing, buf, clock_on = False, "", False
     tap_at, last_tap = None, 0.0
     clock = pygame.time.Clock()
@@ -219,6 +237,11 @@ def main():
         for ev in pygame.event.get():
             if ev.type == pygame.QUIT:
                 running = False
+            elif (ev.type == pygame.MOUSEBUTTONDOWN and not getattr(ev, "touch", False)
+                  and controls.mouse_to_button(ev.button)):  # a mouse click set as a button in config.BUTTONS
+                touch()
+                if not clock_on and not typing:           # first click only wakes the screen
+                    press(controls.mouse_to_button(ev.button))
             elif (ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1) or ev.type == finger_down:
                 if now - last_tap < 0.06:                 # one touch can arrive as a finger AND a mouse event
                     continue
@@ -257,23 +280,10 @@ def main():
                         buf += ev.unicode
                 elif ev.key == pygame.K_ESCAPE:
                     running = False
-                elif game:
-                    if btn:
-                        game.button(btn)
-                elif ev.key == pygame.K_RETURN:
+                elif btn:
+                    press(btn)
+                elif ev.key == pygame.K_RETURN and game is None:   # (unless Enter is a button)
                     typing = True
-                elif btn == "up":
-                    audio.change(config.VOLUME_STEP)
-                    sfx.play("volume")
-                elif btn == "down":
-                    audio.change(-config.VOLUME_STEP)
-                    sfx.play("volume")
-                elif btn == "green":
-                    game = games.create("menu", size)
-                elif btn == "red":
-                    music.stop()
-                elif btn == "triangle":
-                    ears.force_wake()                     # same as saying "hey BMO"
 
         if tap_at is not None and now - tap_at > double_tap:     # no second tap came: single tap = make a face
             tap_at = None

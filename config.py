@@ -109,10 +109,14 @@ IDLE_CLOCK_WITH_MUSIC = False       # False = BMO keeps dancing instead while mu
 SFX = True                          # chiptune bleeps
 GAME_VOICE = True                   # BMO comments on game results
 TTT_MISTAKE_CHANCE = 0.25           # 0 = unbeatable tic-tac-toe, higher = easier
-# Logical button -> keyboard key name. The Arduino just has to type these keys.
+# Logical button -> keyboard key name ("z", "return", "space", "up"...) or a mouse button
+# ("mouse_left", "mouse_middle", "mouse_right"). The Arduino's buttons do the same thing.
+# Touch-screen taps are not mouse clicks: they still make faces / open the text bar.
 BUTTONS = {
     "up": "up", "down": "down", "left": "left", "right": "right",
-    "green": "z", "red": "x", "triangle": "c",
+    "green": "mouse_left",      # games menu / confirm
+    "red": "mouse_right",       # stop music / back
+    "triangle": "return",       # same as "hey BMO" / pause (Enter no longer opens the text bar: double tap does)
 }
 
 # Let BMO decide by himself (extra slow model call per question) when to search the web.
