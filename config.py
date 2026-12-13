@@ -14,11 +14,37 @@ FPS = 30
 # name -> list of image files inside assets/ (+ speed). Add your own names here.
 # Missing files? A drawn placeholder face is used so the app always runs.
 ANIMATIONS = {
-    "idle":      {"frames": ["idle_1.png", "idle_2.png"],           "fps": 2, "loop": True},
+    "idle":      {"frames": ["idle.png"],                           "fps": 1, "loop": True},  # resting face, see IDLE_ANIMS
+    "blink":     {"frames": ["blink_half.png", "blink_closed.png", "blink_closed.png", "blink_half.png"],
+                  "fps": 16, "loop": False},
     "listening": {"frames": ["listening_1.png", "listening_2.png"], "fps": 2, "loop": True},
-    "thinking":  {"frames": ["thinking_1.png", "thinking_2.png"],   "fps": 3, "loop": True},
+    "thinking":  {"frames": ["thinking_1.png"] * 3 + ["thinking_3.png"] * 2      # "hmm...": eyes up-left,
+                            + ["thinking_2.png"] * 3 + ["thinking_3.png"] * 2,   # squint, eyes up-right, squint
+                  "fps": 2, "loop": True},
     "talking":   {"frames": ["talking_1.png", "talking_2.png"],     "fps": 8, "loop": True},
     "dancing":   {"frames": ["dancing_1.png", "dancing_2.png"],     "fps": 4, "loop": True},  # while music plays
+}
+
+# ---------- Idle life (blinks + little one-shot animations while nothing happens) ----------
+BLINK_INTERVAL = (2.5, 7.0)        # seconds between blinks, picked at random each time
+DOUBLE_BLINK_CHANCE = 0.2          # sometimes blink twice quickly
+IDLE_ANIM_INTERVAL = (8.0, 20.0)   # seconds between idle animations, picked at random each time
+# One-shot animations played over the resting face, picked at random. Repeat a frame to hold it longer
+# (each frame lasts 1/fps seconds). Add, remove or reweight ("weight") entries freely.
+IDLE_ANIMS = {
+    "look_around": {"frames": ["look_left.png"] * 5 + ["idle.png"] + ["look_right.png"] * 5, "fps": 4},
+    "glance_left": {"frames": ["look_left.png"] * 4, "fps": 4},
+    "glance_right": {"frames": ["look_right.png"] * 4, "fps": 4},
+    "daydream":    {"frames": ["look_up.png"] * 6, "fps": 4},
+    "big_smile":   {"frames": ["smile_big.png"] * 6, "fps": 4},
+    "hum":         {"frames": ["hum_1.png", "hum_2.png"] * 4, "fps": 3},
+    "bored":       {"frames": ["bored.png"] * 8, "fps": 4},
+    "curious":     {"frames": ["curious.png"] * 5, "fps": 4},
+    "yawn":        {"frames": ["sleepy.png", "yawn_1.png", "yawn_1.png", "yawn_1.png", "yawn_2.png",
+                               "blink_closed.png", "sleepy.png"], "fps": 3, "weight": 0.5},
+    "nod_off":     {"frames": ["sleepy.png", "sleepy.png", "blink_closed.png", "blink_closed.png",
+                               "sleepy.png", "blink_closed.png", "blink_closed.png", "blink_closed.png",
+                               "surprised_1.png"], "fps": 3, "weight": 0.3},
 }
 
 # ---------- Brain (Ollama) ----------
@@ -27,6 +53,8 @@ MODEL = "qwen2.5:1.5b"     # alternatives: "llama3.2:1b", "gemma3:1b" (avoid rea
 NUM_CTX = 4096             # keep the SAME for every call, changing it makes Ollama reload the model
 MAX_TOKENS = 300           # max length of one reply, in tokens (~4 tokens per word-ish; 1 sentence ~ 20-30)
 HISTORY_TURNS = 4          # how many past exchanges BMO remembers
+OLLAMA_KEEP_ALIVE = -1     # how long Ollama keeps the model in memory after a reply: -1 = forever
+                           # (instant answers even after the GUI was off for hours), "30m" = frees RAM
 
 # ---------- Internet ----------
 CITY = "Maribor"           # default city for weather
@@ -95,3 +123,9 @@ WEB_ROUTER = False
 TAP_FACES = ["happy", "surprised", "wink"]   # animations picked at random when you tap the screen
 TAP_FACE_SECONDS = 1.5
 DOUBLE_TAP_SECONDS = 0.35                    # two taps within this time = open the text bar
+
+# ---------- Arduino buttons (USB serial) ----------
+ARDUINO = False            # read button presses sent by the Arduino
+ARDUINO_PORT = "COM10"       # None = find the board automatically, or e.g. "/dev/ttyUSB0" / "COM5"
+ARDUINO_BAUD = 115200     # must match Serial.begin(...) in the sketch
+ARDUINO_DEBUG = False     # True = print lines from the Arduino that BMO did not understand

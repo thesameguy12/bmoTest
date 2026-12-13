@@ -1,11 +1,13 @@
 import queue
 import random
 import re
+import signal
 import sys
 import threading
 import time
 import pygame
 
+import arduino
 import audio
 import commands
 import config
@@ -23,6 +25,8 @@ from voice import Voice
 def main():
     pygame.init()
     pygame.mixer.init()
+    # `kill` (e.g. from linux/bmo-toggle.sh) closes BMO cleanly, like pressing ESC
+    signal.signal(signal.SIGTERM, lambda *_: pygame.event.post(pygame.event.Event(pygame.QUIT)))
     config.MUSIC_DIR.mkdir(exist_ok=True)
     if config.FULLSCREEN:
         screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
@@ -68,6 +72,7 @@ def main():
     ears = Ears(on_wake=on_wake, on_thinking=lambda: state.update(mode="thinking"),
                 on_prompt=submit, on_cancel=on_cancel)
     ears.start()
+    arduino.start()
 
     def say_line(text):
         state["subtitle"] = re.sub(r"[*_#`~]", "", text).strip()

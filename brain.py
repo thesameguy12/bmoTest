@@ -1,4 +1,5 @@
 import json
+import threading
 import time
 import re
 import requests
@@ -27,9 +28,20 @@ SENTENCE = re.compile(r".+?[.!?]\s+", re.S)
 class Brain:
     def __init__(self):
         self.history = []
+        threading.Thread(target=self._warm_up, daemon=True).start()
+
+    def _warm_up(self):
+        """Load the model into Ollama now, so the first answer isn't slow. Same num_ctx as real calls,
+        otherwise Ollama would reload it."""
+        try:
+            requests.post(config.OLLAMA_URL, timeout=300, json={
+                "model": config.MODEL, "messages": [], "keep_alive": config.OLLAMA_KEEP_ALIVE,
+                "options": {"num_ctx": config.NUM_CTX}})
+        except requests.RequestException:
+            pass
 
     def _route(self, text):
-        payload = {"model": config.MODEL, "stream": False, "keep_alive": "30m",
+        payload = {"model": config.MODEL, "stream": False, "keep_alive": config.OLLAMA_KEEP_ALIVE,
                    "messages": [{"role": "system", "content": ROUTER_PROMPT},
                                 {"role": "user", "content": text}],
                    "options": {"temperature": 0, "num_predict": 30, "num_ctx": config.NUM_CTX}}
@@ -50,7 +62,7 @@ class Brain:
             messages.append({"role": "system", "content": "Live info:\n" + live})
         messages.append({"role": "user", "content": user_text})
         print(f"[timing] context ready after {time.time() - t0:.1f}s")
-        payload = {"model": config.MODEL, "messages": messages, "stream": True, "keep_alive": "30m",
+        payload = {"model": config.MODEL, "messages": messages, "stream": True, "keep_alive": config.OLLAMA_KEEP_ALIVE,
                    "options": {"num_ctx": config.NUM_CTX, "num_predict": config.MAX_TOKENS,
                                "temperature": 0.8}}
         raw, spoken, clean, truncated = "", 0, "", False
